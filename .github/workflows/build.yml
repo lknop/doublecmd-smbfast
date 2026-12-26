@@ -1,0 +1,46 @@
+name: build
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: make
+      - run: make test
+      - run: lipo -info build/smbfast.wfx && codesign -dv build/smbfast.wfx
+      - uses: actions/upload-artifact@v7
+        with:
+          name: smbfast-macos
+          path: |
+            build/smbfast.wfx
+            build/smbbench
+      - name: Real SMB share
+        timeout-minutes: 10
+        env:
+          PYTHONUNBUFFERED: 1
+        run: sh tests/live.sh
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: macos
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: smbfast-macos
+      - run: gh release create "$GITHUB_REF_NAME" smbfast.wfx --verify-tag --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
