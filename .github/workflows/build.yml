@@ -18,22 +18,14 @@ jobs:
       - uses: actions/checkout@v7
       - run: make
       - run: make test
-      - name: One file per architecture
+      - name: Check what Double Commander checks before it adds a plugin
         run: |
-          mkdir dist
-          for arch in arm64 x86_64; do
-            make B=build/$arch ARCH=$arch build/$arch/smbfast.wfx
-            cp build/$arch/smbfast.wfx dist/smbfast-$arch.wfx
-            codesign -f -s - dist/smbfast-$arch.wfx # the linker signs only arm64
-            codesign -v dist/smbfast-$arch.wfx
-            # What Double Commander checks before it adds a plugin
-            test "$(xxd -p -l 4 dist/smbfast-$arch.wfx)" = cffaedfe
-          done
-          lipo -info dist/*
+          test "$(xxd -p -l 4 build/smbfast.wfx)" = cffaedfe
+          codesign -v build/smbfast.wfx
       - uses: actions/upload-artifact@v7
         with:
           name: smbfast-macos
-          path: dist
+          path: build/smbfast.wfx
       - name: Real SMB share
         timeout-minutes: 10
         env:
@@ -49,7 +41,7 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: smbfast-macos
-      - run: gh release create "$GITHUB_REF_NAME" smbfast-*.wfx --verify-tag --generate-notes
+      - run: gh release create "$GITHUB_REF_NAME" smbfast.wfx --verify-tag --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
