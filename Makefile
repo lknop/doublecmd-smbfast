@@ -4,9 +4,9 @@ override CFLAGS += -std=gnu11 -Wall -Wextra -Wno-unknown-pragmas -fPIC -fvisibil
 B := build
 
 ifeq ($(UNAME),Darwin)
-# Both architectures: Double Commander may run natively or under Rosetta.
-ARCH ?= -arch arm64 -arch x86_64
-override CFLAGS += $(ARCH) -mmacosx-version-min=10.13
+# One architecture per file: Double Commander does not accept universal ones as plugins.
+ARCH ?= $(shell uname -m)
+override CFLAGS += -arch $(ARCH) -mmacosx-version-min=10.13
 SHARED := -dynamiclib
 FRAMEWORKS := -framework CoreFoundation -framework NetFS
 else

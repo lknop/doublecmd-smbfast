@@ -22,18 +22,20 @@ Double Commander's own sources include another plugin for this, `samba`, which u
 
 ## Install
 
-Download the plugin from the
-[latest release](https://github.com/lknop/doublecmd-smbfast/releases/latest)
-(Apple silicon and Intel), in Terminal:
+In Terminal:
 
     mkdir -p ~/Library/Application\ Support/doublecmd-plugins
     curl -fL -o ~/Library/Application\ Support/doublecmd-plugins/smbfast.wfx \
-      https://github.com/lknop/doublecmd-smbfast/releases/latest/download/smbfast.wfx
+      https://github.com/lknop/doublecmd-smbfast/releases/latest/download/smbfast-$(uname -m).wfx
 
-If you download it with a browser instead, macOS has to be told to trust it, because it is
-not notarized:
+This gets the file for your Mac: `arm64` for Apple silicon, `x86_64` for Intel. If you run the
+Intel version of Double Commander on Apple silicon, use `x86_64` there too, instead of `$(uname -m)`.
 
-    xattr -d com.apple.quarantine ~/Library/Application\ Support/doublecmd-plugins/smbfast.wfx
+If you download it with a browser from the
+[latest release](https://github.com/lknop/doublecmd-smbfast/releases/latest) instead, macOS has to be told
+to trust it, because it is not notarized:
+
+    xattr -d com.apple.quarantine smbfast-*.wfx
 
 Or build it, with the Xcode command line tools (`xcode-select --install`):
 
